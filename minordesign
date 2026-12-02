@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マイナー学修デザイン 補足</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday/academic, in the voice of rio's own desk site
+   IDEA a desk of pixel windows: each part of the study plan is one window; long text opens in a reading mode
+   PICTURE the major/minor cycle drawn as three pixel windows joined by accent arrows
+   COLOUR paper #efebe0, ink #1c1b18, vermilion #d9481f; night #0d0d10 with orange #ff8a3d
+   TYPE DotGothic16 for the desk, Zen Old Mincho for reading
+   LAYOUT phone: windows stacked, dock at the foot; laptop: two columns of windows, slightly offset */
+:root{
+  --void:#efebe0;--ink:#1c1b18;--mute:#6d685c;--accent:#d9481f;--win:#fffdf6;--bar:#1c1b18;--shadow:#1c1b18;--hover:#f6dccd;
+  --scene:28,27,24;--sceneA:.22;--read-bg:#0b0b0c;--read-fg:#ffb27a;
+  --px:"DotGothic16",ui-monospace,monospace;
+  --serif:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--void:#0d0d10;--ink:#ece5d3;--mute:#8f887a;--accent:#ff8a3d;--win:#17171b;--bar:#ece5d3;--shadow:#ff8a3d;--hover:#3a2416;--scene:255,138,61;--sceneA:.30}}
+:root[data-theme="dark"]{--void:#0d0d10;--ink:#ece5d3;--mute:#8f887a;--accent:#ff8a3d;--win:#17171b;--bar:#ece5d3;--shadow:#ff8a3d;--hover:#3a2416;--scene:255,138,61;--sceneA:.30}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--void);color:var(--ink)}
+html{scroll-padding-top:60px}
+body{font-family:var(--px);font-size:16px;line-height:1.6;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+::selection{background:var(--accent);color:var(--win)}
+#scene{position:fixed;inset:0;width:100vw;height:100lvh;z-index:0;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#scene.on{opacity:1}
+.strip{position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:50;pointer-events:none}
+.strip>*{pointer-events:auto}
+.handle{font-size:20px;letter-spacing:.02em;background:var(--void);padding:0 6px}
+.keys{display:flex;gap:8px}
+.key{font-size:12px;background:var(--win);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);padding:6px 10px;line-height:1;min-height:32px}
+.key:active{transform:translate(3px,3px);box-shadow:none}
+#desk{position:relative;z-index:1;padding:64px 14px 120px;display:grid;align-items:start;grid-template-columns:minmax(0,1fr);gap:28px;max-width:1120px;margin:0 auto}
+.win{background:var(--win);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow)}
+.bar{height:28px;display:flex;align-items:center;padding:0 6px;border-bottom:2px solid var(--ink);user-select:none;background:repeating-linear-gradient(to bottom,var(--bar) 0 2px,transparent 2px 4px) center/calc(100% - 12px) 16px no-repeat}
+.bar i{width:16px;height:16px;border:2px solid var(--ink);background:var(--win);flex:none}
+.bar h2{margin:0 auto;font-weight:400;font-size:12px;letter-spacing:.08em;background:var(--win);padding:0 10px;line-height:20px}
+.bar b{width:16px;flex:none}
+.body{padding:18px 18px 20px}
+.kick{font-size:12px;color:var(--mute);margin:0 0 10px}
+h1{font-weight:400;font-size:clamp(26px,3.4vw,34px);line-height:1.35;margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.subt{margin:10px 0 0;font-size:15px}
+.lead{font-family:var(--serif);font-size:16px;line-height:1.9;margin:16px 0 18px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font-size:13px;border:2px solid var(--ink);padding:6px 10px;box-shadow:3px 3px 0 var(--shadow);background:var(--win);min-height:36px}
+.btn:hover{background:var(--accent);color:var(--win)}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.steps{list-style:none;margin:14px 0 0;padding:0;border-top:2px dotted var(--mute)}
+.steps li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px;padding:10px 0 2px;font-family:var(--serif);font-size:15px;line-height:1.8}
+.steps .n{font-family:var(--px);color:var(--accent)}
+.prose p{font-family:var(--serif);font-size:16px;line-height:1.95;margin:0 0 1em}
+h3{font-weight:400;font-size:14px;letter-spacing:.08em;margin:0 0 10px;color:var(--mute)}
+.goals{list-style:none;margin:0;padding:0}
+.goals li{display:grid;grid-template-columns:2.2em minmax(0,1fr);padding:8px 0;border-top:2px dotted var(--mute);font-size:14px}
+.goals .num,.cl .num{color:var(--mute);font-size:12px;padding-top:2px}
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 6px;align-items:center}
+.flow li{border:2px solid var(--ink);padding:6px 10px;font-size:14px;background:var(--win);box-shadow:3px 3px 0 var(--shadow)}
+.flow li.ar{border:0;box-shadow:none;background:none;padding:0 2px;color:var(--accent)}
+.flow li:nth-last-child(1){background:var(--accent);color:var(--win);border-color:var(--accent)}
+.note{font-size:12px;color:var(--mute);margin:12px 0 0}
+.kwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.kwh .big{font-size:30px;line-height:1}
+.kwh .big span{color:var(--accent);margin-right:6px}
+.u{font-size:12px;color:var(--mute);white-space:nowrap}
+.u b{font-weight:400;font-size:20px;color:var(--ink)}
+.cl{list-style:none;margin:0;padding:0}
+.cl li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:0 6px;align-items:baseline;padding:7px 4px;font-size:14px;border-top:2px dotted var(--mute)}
+.cl .yr{font-size:12px;color:var(--mute);white-space:nowrap}
+.cl .m{grid-column:2/-1;font-size:12px;color:var(--mute)}
+.st{display:inline-block;font-size:11px;border:2px solid var(--ink);padding:0 5px;margin-left:6px;line-height:1.5;vertical-align:1px}
+.st.done{background:var(--ink);color:var(--win)}
+.st.now{border-color:var(--accent);color:var(--accent)}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tot div{font-size:13px;color:var(--mute)}
+.tot b{display:block;font-weight:400;font-size:44px;line-height:1.1;color:var(--ink)}
+.tot b small{font-size:14px;color:var(--mute);margin-left:4px}
+.list{list-style:none;margin:0;padding:0}
+.list button{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:baseline;gap:6px;width:100%;padding:10px 6px;background:none;border:0;text-align:left;font-size:14px;min-height:44px}
+.list button:hover,.list button:focus-visible{background:var(--hover);outline:none}
+.list .num{color:var(--mute);font-size:12px}
+.list .tag{font-size:12px;color:var(--accent);white-space:nowrap}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.foot{font-size:12px;color:var(--mute);text-align:center;padding:8px 0}
+.dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;display:flex;gap:4px;background:var(--win);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:5px;max-width:calc(100vw - 24px)}
+.dock button{font-size:12px;background:none;border:2px solid transparent;padding:5px 8px;position:relative;white-space:nowrap;min-height:32px}
+.dock button:hover,.dock button:focus-visible{border-color:var(--ink);outline:none}
+.dock button.on::after{content:"";position:absolute;left:50%;bottom:-4px;width:4px;height:4px;margin-left:-2px;background:var(--accent)}
+@media (min-width:900px){
+  #desk{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 40px;padding:84px 32px 130px}
+  .w-wide{grid-column:1/-1}
+  .w-title{margin-top:10px}
+  .w-cyc{margin-top:46px}
+  .w-kw:nth-of-type(odd){transform:translateY(14px)}
+  .ov{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px}
+}
+#reader{position:fixed;inset:0;z-index:100;background:var(--read-bg);color:var(--read-fg);overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+#reader.open{opacity:1;visibility:visible}
+body.reading #desk,body.reading .dock,body.reading .strip{opacity:0;transition:opacity .45s}
+#reader .closeR{position:fixed;top:12px;right:14px;font-family:var(--px);font-size:12px;color:var(--read-fg);background:var(--read-bg);border:2px solid var(--read-fg);padding:6px 10px;min-height:36px}
+#reader article{max-width:36em;margin:0 auto;padding:88px 22px 120px;font-family:var(--serif);font-size:17px;line-height:1.95}
+#reader h1{font-weight:700;font-size:26px;line-height:1.45;margin:0 0 6px}
+#reader .date{font-family:var(--px);font-size:12px;opacity:.7;margin:0 0 40px}
+#reader p{margin:0 0 1.2em;text-indent:1em}
+#reader h3{font-family:var(--px);font-weight:400;font-size:14px;letter-spacing:.1em;margin:2.4em 0 .8em;color:var(--read-fg)}
+#reader .src{font-family:var(--px);font-size:12px;opacity:.6;margin-top:60px;border-top:1px dotted currentColor;padding-top:12px;text-indent:0}
+@media (prefers-reduced-motion:reduce){.blink{animation:none}#reader,#scene{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="strip">
+  <span class="handle">/minor</span>
+  <div class="keys">
+    <button class="key" id="pause" aria-label="背景の動きを止める">❚❚</button>
+    <button class="key" id="theme" aria-label="明暗を切り替える">明/暗</button>
+  </div>
+</header>
+
+<main id="desk">
+  <section class="win w-title" id="w-title" data-dock="名称">
+    <div class="bar"><i></i><h2>Minor.txt</h2><b></b></div>
+    <div class="body">
+      <p class="kick">分野横断デザイン｜マイナー学修デザイン 発表の補足</p>
+      <h1>AIが何でもできる時代に、人は<em>何に価値を見出す</em>のか？</h1>
+      <p class="subt">―それを支える仕組みの設計に向けて―</p>
+      <p class="lead">メジャーで情報技術を、マイナーで人を学び、学ぶたびに互いの理解を更新していく。最終的には、人が価値を見出せる仕組みをソフトウェアとして試作することを目指す。</p>
+      <div class="btns">
+        <button class="btn" data-read="r-minor">マイナーで学びたいこと を読む</button>
+        <button class="btn" data-go="w-sheet">シート全文へ</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="win w-cyc" id="w-cyc" data-dock="循環">
+    <div class="bar"><i></i><h2>Cycle.svg</h2><b></b></div>
+    <div class="body">
+      <div class="fig" role="img" aria-label="メジャーで技術を学ぶ、マイナーで人を学ぶ、作って使う、の三つが矢印で循環する図"><svg id="cs"></svg></div>
+      <ol class="steps">
+        <li><span class="n">01</span><span>技術そのものを学ぶことで、AIに何ができて何ができないのかが分かり、「人には何が残り、何に価値を見出すのか」という問いの前提が変わる。</span></li>
+        <li><span class="n">02</span><span>マイナーで得た人への理解は、何を作り、どこをAIに委ね、どこを人が担うのかを決める根拠になる。</span></li>
+        <li><span class="n">03</span><span>実際に仕組みを作って使うことで、技術の限界と人の価値観の両方について新たな気づきが得られ、それが次の学びにつながる。</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="win w-wide" id="w-ov" data-dock="概要">
+    <div class="bar"><i></i><h2>Overview</h2><b></b></div>
+    <div class="body ov">
+      <div class="prose">
+        <h3>マイナーの概要</h3>
+        <p>AIの発達により、人間が担ってきた知的作業の多くが代替されつつある。さらに将来的には、ロボティクスの発展などによってAIが物理世界に進出し、身体を使う仕事にも代替が広がる可能性がある。</p>
+        <p>本マイナーでは、その中で人が何に価値を見出すのかを、個人の水準から考える。心理学・認知科学で心のしくみを、教育やキャリアの科目で学びと生き方を、文学や哲学・倫理学で価値の捉え方を学ぶ。あわせて、技術と社会の仕組みの関係を社会学や政治学などから学び、検討の対象を個人から集団・社会へ広げる。</p>
+        <p>コードや絵、音楽のようにAIが既に使われている分野でも、全てが置き換わったわけではない。何が代替され、何が残るのかを分析するための視点と方法も学びたい。</p>
+        <p>最終的には、メジャーで学ぶ情報技術と組み合わせ、人が価値を見出せる仕組みをソフトウェアとして試作することを目指す。</p>
+      </div>
+      <div>
+        <h3>到達目標</h3>
+        <ol class="goals">
+          <li><span class="num">01</span><span>人がどのように知覚し、考え、判断するのかを説明でき、AIの処理との違いを指摘できる</span></li>
+          <li><span class="num">02</span><span>現在の社会で人がなぜ学び、働くのかを説明でき、AIがさらに進化した将来においても学ぶ意味を論じられる</span></li>
+          <li><span class="num">03</span><span>AIに委ねてよいことと人が担うべきことを、根拠をもって論じられる</span></li>
+          <li><span class="num">04</span><span>技術が人の行動や社会の制度とどう結びつくかを言語化でき、仕組みを設計するときに考慮すべき点を挙げられる</span></li>
+        </ol>
+        <h3 style="margin-top:22px">学習の流れ</h3>
+        <ol class="flow">
+          <li>知る・学ぶ</li><li class="ar" aria-hidden="true">→</li><li>分析する・思考する</li><li class="ar" aria-hidden="true">→</li><li>自分なりの答え・価値観を持つ</li><li class="ar" aria-hidden="true">→</li><li>ソフトウェアを試作する</li><li class="ar" aria-hidden="true">→</li><li>状況によって更新する</li>
+        </ol>
+        <p class="note">更新したら、また「知る・学ぶ」へ戻る。</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="kwbox" style="display:contents"></div>
+
+  <section class="win" id="w-unit">
+    <div class="bar"><i></i><h2>Units</h2><b></b></div>
+    <div class="body">
+      <div class="tot">
+        <div>必修科目<b>2<small>単位</small></b>分野横断デザイン／分野横断リフレクション</div>
+        <div>修得予定 合計<b>24<small>単位</small></b>キーワード4枠＋必修</div>
+      </div>
+      <p class="note">各キーワードの単位数はシートの記載どおりで、その枠での修得予定単位数（すべての科目の合計ではない）。キーワード④では、技術そのものはメジャーで学ぶため、技術が入り込む社会の制度（政治・経済・法）を中心に学ぶ。「仮」は変更の可能性がある科目。</p>
+    </div>
+  </section>
+
+  <section class="win" id="w-sheet" data-dock="全文">
+    <div class="bar"><i></i><h2>Sheet</h2><b></b></div>
+    <div class="body">
+      <ol class="list">
+        <li><button data-read="r-why"><span class="num">01</span><span>なぜこの学部を選んだのか</span><span class="tag">第1回</span></button></li>
+        <li><button data-read="r-major"><span class="num">02</span><span>メジャーとして学びたいテーマ</span><span class="tag">第1回</span></button></li>
+        <li><button data-read="r-minor"><span class="num">03</span><span>マイナーとして学びたいこと</span><span class="tag">第2回</span></button></li>
+        <li><button data-read="r-rel"><span class="num">04</span><span>メジャーとマイナーの関連</span><span class="tag">第8回</span></button></li>
+      </ol>
+      <p class="note">タップすると読書モードで開きます<span class="blink">_</span></p>
+    </div>
+  </section>
+
+  <p class="foot w-wide">新潟大学 創生学部 DX共創コース｜分野横断デザイン 発表用｜2026.12</p>
+</main>
+
+<nav class="dock" id="dock" aria-label="ウィンドウへ移動"></nav>
+
+<div id="reader" role="dialog" aria-modal="true" aria-label="シート本文">
+  <button class="closeR" id="closeReader">× 閉じる</button>
+  <article id="readerBody"></article>
+</div>
+
+<template id="r-why">
+  <h1>なぜ自分が所属する学部・学科を選んだのか</h1><p class="date">第1回授業後の課題</p>
+  <p>私には、個々の経験を重ねる中で、それらに共通する仕組みを抽象化して理解しようとする傾向がある。技術に対しても同様で、数式による記述よりも、なぜそう働くのかという原理を概念として捉えることに関心がある。そしてその理解を、技術が何を可能にし、社会の中でどう用いられ、人や共同体に何をもたらすのかという問いにまでつなげたい。また、問題解決においては、個人の意識や努力に頼るよりも、構造や制度を設計し直すことが有効だと考えている。構造に働きかける解決は問題に根本から対処でき、特定の個人に依存しないため持続性が高いからである。</p>
+  <p>こうした関心の中で、私が惹かれたのは機器ではなく情報技術だった。特に生成AIに触れたとき、その能力に驚き、この技術が社会をどう変えていくのかに強い関心を抱いた。振り返ると、情報技術は仕組みそのものを記述でき、社会のあらゆる領域に入り込み、多くの人に届く。この性質が、構造から問題を解決したいという私の考えと重なっていたのだと思う。</p>
+  <p>この関心は、文系・理系の一方の枠組みでは扱いきれない。そこで、文理の区別なく課題発見から課題解決までを重視する創生学部の中でも、データやデジタル技術を手段として学ぶDX共創コースを選んだ。加えて、多様な関心を持つ学生から刺激を受け、コミュニケーション能力を鍛えられる環境にも魅力を感じた。</p>
+  <p class="src">マイナー学修デザイン｜メジャーとして学びたいこと</p>
+</template>
+<template id="r-major">
+  <h1>メジャーとしてどのようなテーマを学びたいか</h1><p class="date">第1回授業後の課題</p>
+  <p>私が最終的に取り組みたいのは、AIが多くのことをこなせる時代に、人が価値を見出せる仕組みを情報技術で形にすることである。情報技術を設計することは、人の行動や情報の流れを方向づける構造を形づくることでもあると考えるからである。対象は個人が使う道具のような小さな仕組みから始め、集団や社会の制度へと広げていきたい。</p>
+  <p>このテーマに向けて、メジャーでは「情報技術の原理と社会実装」を学びたい。まず、特に関心の強いAIとXRを中心に、情報技術の原理を概念として理解し、それが何を可能にするのかを体系的に学ぶ。そのうえで、技術が人や社会に与える影響をマイナーでの学びと合わせて踏まえ、他者と協働しながら技術を形にして実装する力を身につけたい。成果として、AIに委ねる部分と人が担う部分を意図して設計したソフトウェアを制作したい。</p>
+  <p class="src">マイナー学修デザイン｜メジャーとして学びたいこと</p>
+</template>
+<template id="r-minor">
+  <h1>マイナーとしてどのようなテーマを学びたいか</h1><p class="date">第2回授業後の課題</p>
+  <p>私がマイナーとして学びたいテーマは、「AIが何でもできる時代に、人は何に価値を見出すのか」である。これは、AIが現に全てを代替したという意味ではない。仮にAIが何でもできるようになったとしても、人は何に価値を見出すのかを考えるための問いである。AIについて学ぶほど、以前思い描いていた将来像が成り立たなくなる感覚があり、この問いは私自身の問題でもある。</p>
+  <p>マイナーでは、心理学・認知科学から人の心のしくみを、教育やキャリアに関する科目から学びと生き方を、哲学・倫理学から価値の捉え方を学びたい。さらに、社会学・政治学・法学から、技術と社会の仕組みの関係を学びたい。個人についての検討から始め、集団や社会へと視野を広げる。</p>
+  <h3>— マイナーとして学ぶ理由</h3>
+  <p>マイナーとして学ぶ理由は二つある。第一に、メジャーの情報社会デザイン科学領域は情報技術と経営学が中心で、人が何に価値を置くのかという問いは中心には置かれていないからである。第二に、技術の知識だけでは、何を作るべきか、何をAIに委ねずに残すべきかを判断できないからである。構造や仕組みから問題に取り組むためにも、人についての理解を、仕組みの設計に生かせるようになりたい。</p>
+  <p class="src">マイナー学修デザイン｜マイナーとして学びたいこと</p>
+</template>
+<template id="r-rel">
+  <h1>メジャーとマイナーの学びはどう関わるか</h1><p class="date">第8回授業後の課題</p>
+  <p>私が学びたいテーマは、AIが多くのことをこなせる時代に、人が価値を見出せる仕組みを情報技術で形にすることである。このテーマには、メジャーとマイナーの学びがどちらも欠かせない。また両者は、一方を学ぶたびにもう一方の理解が更新される関係にあると考えている。</p>
+  <p>メジャーでは、AIを中心とする情報技術そのものの原理と、それを使って仕組みを作る方法の二つを学ぶ。マイナーでは、認知・学習・価値・技術と社会の観点から、人がどのように考え、学び、何を大切にするのかを学ぶ。</p>
+  <p>これらの学びは、次のように関わり合う。まず、技術そのものを学ぶことで、AIに何ができて何ができないのかが分かり、マイナーで扱う、人には何が残り、何に価値を見出すのかという問いの前提が変わる。次に、マイナーで得た人への理解は、何を作り、どこをAIに委ね、どこを人が担うのかを決める根拠になる。そして、実際に仕組みを作って使うことで、技術の限界と人の価値観の両方について新たな気づきが得られ、それが次の学びにつながる。AIの進歩によって前提そのものが変わり続けるからこそ、この更新を4年間繰り返し、一度で決めきらない柔軟な答えを持ちたい。</p>
+  <p class="src">マイナー学修デザイン｜自分が学びたいメジャーとマイナーの関連について</p>
+</template>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const saved = store.get('minor-theme'); if (saved) root.dataset.theme = saved;
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+  document.getElementById('theme').addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; store.set('minor-theme', root.dataset.theme); drawCyc(); });
+
+  /* キーワードの窓 */
+  const kws = [
+    {n:"①",t:"認知",u:"6",c:[["心と社会","260G7051",1,"修得済"],["実験心理学と応用","261G7044",2,""],["知覚と認知の実験心理学","260G7506",2,""]]},
+    {n:"②",t:"学習",u:"4(6)",c:[["生涯学習概論","260G7901",2,""],["ワーク＆ライフのキャリアデザイン","261G3253",2,""],["哲学","263G7543",2,"対話を通じた学びを扱う"]]},
+    {n:"③",t:"価値",u:"6(8)",c:[["文学（D）","260G7522",1,"履修中"],["倫理学","260K5620",2,"仮"],["倫理学概説","260H2008",2,""],["文学（E）","263G7523",2,""]]},
+    {n:"④",t:"技術と社会",u:"6(10)",c:[["政治学","260K5613",1,"修得済"],["アクターネットワークの社会学","260G7508",1,"履修中"],["経済学入門","261E6001",1,"修得済、仮"],["日本国憲法","269G7540",1,"履修中、仮"],["政策科学概論","261L3612",2,""],["公共選択論","261E6220",2,""]]}
+  ];
+  const parts = s => s.split("、").filter(Boolean);
+  const st = s => parts(s).filter(x=>x.length<6).map(x=>`<span class="st ${x==="修得済"?"done":x==="履修中"?"now":""}">${x}</span>`).join("");
+  const memo = s => parts(s).filter(x=>x.length>=6).join("、");
+  document.getElementById('kwbox').outerHTML = kws.map((k,i)=>`<section class="win w-kw" id="w-kw${i}" ${i===0?'data-dock="科目"':''}>
+    <div class="bar"><i></i><h2>Keyword_0${i+1}</h2><b></b></div>
+    <div class="body"><div class="kwh"><div class="big"><span>${k.n}</span>${k.t}</div><div class="u">この枠で <b>${k.u}</b> 単位</div></div>
+    <ol class="cl">${k.c.map((c,j)=>`<li><span class="num">${String(j+1).padStart(2,"0")}</span><span>${c[0]}${st(c[3])}</span><span class="yr">${c[2]}年・2単位</span><span class="m">${c[1]}${memo(c[3])?"｜"+memo(c[3]):""}</span></li>`).join("")}</ol></div></section>`).join("");
+
+  /* 循環図 */
+  const s = document.getElementById('cs');
+  const nodes = [["Major","技術を学ぶ"],["Minor","人を学ぶ"],["Make","作って使う"]];
+  function drawCyc(){
+    const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+    const nw = Math.min(150, W*.3), nh = 64, m = 10;
+    const P = [[W/2, m+nh/2], [W-m-nw/2-5, H-m-nh/2-5], [m+nw/2, H-m-nh/2-5]];
+    const cx = W/2, cy = (P[0][1]+P[1][1]+P[2][1])/3 + 6;
+    let out = `<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>`;
+    for (let i=0;i<3;i++){
+      const a = P[i], b = P[(i+1)%3];
+      const dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx,dy), ux = dx/L, uy = dy/L;
+      const pad = (Math.abs(ux)*nw/2 + Math.abs(uy)*nh/2) + 10;
+      const x1 = a[0]+ux*pad, y1 = a[1]+uy*pad, x2 = b[0]-ux*pad, y2 = b[1]-uy*pad;
+      const mx = (x1+x2)/2 + (cx - (x1+x2)/2)*-.18, my = (y1+y2)/2 + (cy - (y1+y2)/2)*-.18;
+      out += `<path d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" fill="none" style="stroke:var(--accent)" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ah)"/>`;
+      const lx = .25*x1 + .5*mx + .25*x2, ly = .25*y1 + .5*my + .25*y2;
+      out += `<rect x="${lx-14}" y="${ly-13}" width="28" height="26" style="fill:var(--accent)"/><text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="13" style="fill:var(--win);font-family:var(--px)">0${i+1}</text>`;
+    }
+    out += P.map((p,i)=>`<rect x="${p[0]-nw/2+5}" y="${p[1]-nh/2+5}" width="${nw}" height="${nh}" style="fill:var(--shadow)"/>
+      <rect x="${p[0]-nw/2}" y="${p[1]-nh/2}" width="${nw}" height="${nh}" style="fill:var(--win);stroke:var(--ink)" stroke-width="2"/>
+      <line x1="${p[0]-nw/2}" y1="${p[1]-nh/2+18}" x2="${p[0]+nw/2}" y2="${p[1]-nh/2+18}" style="stroke:var(--ink)" stroke-width="2"/>
+      <text x="${p[0]}" y="${p[1]-nh/2+13}" text-anchor="middle" font-size="11" style="fill:var(--mute);font-family:var(--px)">${nodes[i][0]}</text>
+      <text x="${p[0]}" y="${p[1]+16}" text-anchor="middle" font-size="${nw<130?14:16}" style="fill:var(--ink);font-family:var(--px)">${nodes[i][1]}</text>`).join("");
+    out += `<text x="${cx}" y="${cy+2}" text-anchor="middle" font-size="12" style="fill:var(--mute);font-family:var(--px)">学ぶたびに</text><text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="12" style="fill:var(--mute);font-family:var(--px)">互いを更新</text>`;
+    s.innerHTML = out;
+  }
+  const ro = new ResizeObserver(drawCyc); ro.observe(s); drawCyc();
+  document.fonts && document.fonts.ready.then(drawCyc);
+
+  /* 背景の3D */
+  const cv = document.getElementById('scene'), g = cv.getContext('2d');
+  let W=0, H=0, running = !matchMedia('(prefers-reduced-motion:reduce)').matches, t=0, last=0, frames=0;
+  const resize = () => { const d = Math.min(devicePixelRatio||1, 2); W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; g.setTransform(d,0,0,d,0,0); };
+  addEventListener('resize', resize); resize();
+  const p = (1+Math.sqrt(5))/2;
+  const V = [[-1,p,0],[1,p,0],[-1,-p,0],[1,-p,0],[0,-1,p],[0,1,p],[0,-1,-p],[0,1,-p],[p,0,-1],[p,0,1],[-p,0,-1],[-p,0,1]];
+  const E = []; for (let i=0;i<12;i++) for (let j=i+1;j<12;j++){ const d = V[i].map((v,k)=>v-V[j][k]); if (Math.abs(Math.hypot(...d)-2)<.01) E.push([i,j]); }
+  const shapes = Array.from({length:9}, (_,i) => ({x:Math.sin(i*2.4)*9, y:Math.cos(i*1.7)*2.2+1.2, z:Math.cos(i*2.4)*9, s:.5+((i*37)%10)/14, r:i*.7, v:.15+((i*13)%7)/30}));
+  const rot = (x,y,z,a,b) => { let X = x*Math.cos(a)-z*Math.sin(a), Z = x*Math.sin(a)+z*Math.cos(a); let Y = y*Math.cos(b)-Z*Math.sin(b); Z = y*Math.sin(b)+Z*Math.cos(b); return [X,Y,Z]; };
+  const proj = (x,y,z) => { const zz = z+16; if (zz<.5) return null; const f = Math.min(W,H)*.9/zz; return [W/2+x*f, H*.46-y*f, zz]; };
+  function frame(now){
+    const dt = Math.min(.05,(now-last)/1000||0); last = now; if (running) t += dt;
+    const cs = getComputedStyle(root), col = cs.getPropertyValue('--scene').trim(), A = parseFloat(cs.getPropertyValue('--sceneA'));
+    g.clearRect(0,0,W,H); const cam = t*.05, tilt = .18+Math.sin(t*.07)*.04; g.lineWidth = 1;
+    g.strokeStyle = `rgba(${col},${A*.45})`;
+    for (let i=-12;i<=12;i++) for (const [a,b] of [[[i,-3,-12],[i,-3,12]],[[-12,-3,i],[12,-3,i]]]){ const P = proj(...rot(...a,cam,tilt)), Q = proj(...rot(...b,cam,tilt)); if (!P||!Q) continue; g.beginPath(); g.moveTo(P[0],P[1]); g.lineTo(Q[0],Q[1]); g.stroke(); }
+    for (const sh of shapes){
+      const a = sh.r+t*sh.v, bob = Math.sin(t*.6+sh.r)*.35;
+      const pts = V.map(v => { const [x,y,z] = rot(v[0]*sh.s, v[1]*sh.s, v[2]*sh.s, a, a*.6); return proj(...rot(x+sh.x, y+sh.y+bob, z+sh.z, cam, tilt)); });
+      const depth = pts[0] ? pts[0][2] : 30; g.strokeStyle = `rgba(${col},${A*Math.max(.25,1.4-depth/28)})`;
+      g.beginPath(); for (const [i,j] of E){ if (!pts[i]||!pts[j]) continue; g.moveTo(pts[i][0],pts[i][1]); g.lineTo(pts[j][0],pts[j][1]); } g.stroke();
+    }
+    if (++frames === 3) cv.classList.add('on');
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  const pk = document.getElementById('pause');
+  const label = () => pk.textContent = running ? '❚❚' : '▶'; label();
+  pk.addEventListener('click', () => { running = !running; label(); });
+
+  /* ドック */
+  const dock = document.getElementById('dock');
+  const targets = [...document.querySelectorAll('[data-dock]')];
+  targets.forEach(w => { const b = document.createElement('button'); b.textContent = w.dataset.dock; b.addEventListener('click', () => w.scrollIntoView({behavior:'smooth', block:'start'})); w._b = b; dock.appendChild(b); });
+  const io = new IntersectionObserver(es => es.forEach(e => e.target._b.classList.toggle('on', e.isIntersecting)), {rootMargin:'-45% 0px -45% 0px'});
+  targets.forEach(w => io.observe(w));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth', block:'start'})));
+
+  /* 読書モード */
+  const reader = document.getElementById('reader'), rb = document.getElementById('readerBody');
+  const openR = id => { rb.replaceChildren(document.getElementById(id).content.cloneNode(true)); reader.scrollTop = 0; reader.classList.add('open'); document.body.classList.add('reading'); document.getElementById('closeReader').focus(); };
+  const closeR = () => { reader.classList.remove('open'); document.body.classList.remove('reading'); };
+  document.querySelectorAll('[data-read]').forEach(b => b.addEventListener('click', () => openR(b.dataset.read)));
+  document.getElementById('closeReader').addEventListener('click', closeR);
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeR(); });
+})();
+</script>
+</body>
+</html>
