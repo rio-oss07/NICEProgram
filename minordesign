@@ -74,6 +74,9 @@ h3{font-weight:400;font-size:14px;letter-spacing:.08em;margin:0 0 10px;color:var
 .u b{font-weight:400;font-size:20px;color:var(--ink)}
 .cl{list-style:none;margin:0;padding:0}
 .cl li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:0 6px;align-items:baseline;padding:7px 4px;font-size:14px;border-top:2px dotted var(--mute)}
+.cl a{color:inherit;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px;padding:4px 0}
+.cl a:hover,.cl a:focus-visible{background:var(--hover);outline:none}
+.cl .ext{color:var(--accent);font-size:12px;margin-left:3px}
 .cl .yr{font-size:12px;color:var(--mute);white-space:nowrap}
 .cl .m{grid-column:2/-1;font-size:12px;color:var(--mute)}
 .st{display:inline-block;font-size:11px;border:2px solid var(--ink);padding:0 5px;margin-left:6px;line-height:1.5;vertical-align:1px}
@@ -190,7 +193,7 @@ body.reading #desk,body.reading .dock,body.reading .strip{opacity:0;transition:o
         <div>必修科目<b>2<small>単位</small></b>分野横断デザイン／分野横断リフレクション</div>
         <div>修得予定 合計<b>24<small>単位</small></b>キーワード4枠＋必修</div>
       </div>
-      <p class="note">各キーワードの単位数はシートの記載どおりで、その枠での修得予定単位数（すべての科目の合計ではない）。キーワード④では、技術そのものはメジャーで学ぶため、技術が入り込む社会の制度（政治・経済・法）を中心に学ぶ。「仮」は変更の可能性がある科目。</p>
+      <p class="note">各キーワードの単位数はシートの記載どおりで、その枠での修得予定単位数（すべての科目の合計ではない）。キーワード④では、技術そのものはメジャーで学ぶため、技術が入り込む社会の制度（政治・経済・法）を中心に学ぶ。「仮」は変更の可能性がある科目。科目名をタップすると、シラバス（2026年度版）が開きます。</p>
     </div>
   </section>
 
@@ -207,7 +210,6 @@ body.reading #desk,body.reading .dock,body.reading .strip{opacity:0;transition:o
     </div>
   </section>
 
-  <p class="foot w-wide">新潟大学 創生学部 DX共創コース｜分野横断デザイン 発表用｜2026.12</p>
 </main>
 
 <nav class="dock" id="dock" aria-label="ウィンドウへ移動"></nav>
@@ -256,18 +258,19 @@ body.reading #desk,body.reading .dock,body.reading .strip{opacity:0;transition:o
 
   /* キーワードの窓 */
   const kws = [
-    {n:"①",t:"認知",u:"6",c:[["心と社会","260G7051",1,"修得済"],["実験心理学と応用","261G7044",2,""],["知覚と認知の実験心理学","260G7506",2,""]]},
-    {n:"②",t:"学習",u:"4(6)",c:[["生涯学習概論","260G7901",2,""],["ワーク＆ライフのキャリアデザイン","261G3253",2,""],["哲学","263G7543",2,"対話を通じた学びを扱う"]]},
-    {n:"③",t:"価値",u:"6(8)",c:[["文学（D）","260G7522",1,"履修中"],["倫理学","260K5620",2,"仮"],["倫理学概説","260H2008",2,""],["文学（E）","263G7523",2,""]]},
-    {n:"④",t:"技術と社会",u:"6(10)",c:[["政治学","260K5613",1,"修得済"],["アクターネットワークの社会学","260G7508",1,"履修中"],["経済学入門","261E6001",1,"修得済、仮"],["日本国憲法","269G7540",1,"履修中、仮"],["政策科学概論","261L3612",2,""],["公共選択論","261E6220",2,""]]}
+    {n:"①",t:"認知",u:"6",c:[["心と社会","260G7051",1,"修得済","84"],["実験心理学と応用","261G7044",2,"","84"],["知覚と認知の実験心理学","260G7506",2,"","84"]]},
+    {n:"②",t:"学習",u:"4(6)",c:[["生涯学習概論","260G7901",2,"","84"],["ワーク＆ライフのキャリアデザイン","261G3253",2,"","84"],["哲学","263G7543",2,"対話を通じた学びを扱う","84"]]},
+    {n:"③",t:"価値",u:"6(8)",c:[["文学（D）","260G7522",1,"履修中","84"],["倫理学","260K5620",2,"仮","03"],["倫理学概説","260H2008",2,"","01"],["文学（E）","263G7523",2,"","84"]]},
+    {n:"④",t:"技術と社会",u:"6(10)",c:[["政治学","260K5613",1,"修得済","03"],["アクターネットワークの社会学","260G7508",1,"履修中","84"],["経済学入門","261E6001",1,"修得済、仮","0C"],["日本国憲法","260G7540",1,"履修中、仮","84"],["政策科学概論","263L3612",2,"","04"],["公共選択論","261E6220",2,"","0C"]]}
   ];
+  const syl = (code, d) => `https://syllabus.niigata-u.ac.jp/syllabusHtml/2026/${d}/${d}_${code}_ja_JP.html`;
   const parts = s => s.split("、").filter(Boolean);
   const st = s => parts(s).filter(x=>x.length<6).map(x=>`<span class="st ${x==="修得済"?"done":x==="履修中"?"now":""}">${x}</span>`).join("");
   const memo = s => parts(s).filter(x=>x.length>=6).join("、");
   document.getElementById('kwbox').outerHTML = kws.map((k,i)=>`<section class="win w-kw" id="w-kw${i}" ${i===0?'data-dock="科目"':''}>
     <div class="bar"><i></i><h2>Keyword_0${i+1}</h2><b></b></div>
     <div class="body"><div class="kwh"><div class="big"><span>${k.n}</span>${k.t}</div><div class="u">この枠で <b>${k.u}</b> 単位</div></div>
-    <ol class="cl">${k.c.map((c,j)=>`<li><span class="num">${String(j+1).padStart(2,"0")}</span><span>${c[0]}${st(c[3])}</span><span class="yr">${c[2]}年・2単位</span><span class="m">${c[1]}${memo(c[3])?"｜"+memo(c[3]):""}</span></li>`).join("")}</ol></div></section>`).join("");
+    <ol class="cl">${k.c.map((c,j)=>`<li><span class="num">${String(j+1).padStart(2,"0")}</span><span><a href="${syl(c[1],c[4])}" target="_blank" rel="noopener">${c[0]}<span class="ext" aria-hidden="true">↗</span></a>${st(c[3])}</span><span class="yr">${c[2]}年・2単位</span><span class="m">${c[1]}${memo(c[3])?"｜"+memo(c[3]):""}</span></li>`).join("")}</ol></div></section>`).join("");
 
   /* 循環図 */
   const s = document.getElementById('cs');
